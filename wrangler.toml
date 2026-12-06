@@ -2,7 +2,7 @@
 # Il nome deve restare "invettura": e' il Worker gia' online su invettura.fili979.workers.dev
 name = "invettura"
 main = "dist/worker.js"
-compatibility_date = "2025-06-01"
+compatibility_date = "2026-11-21"
 
 # prima di pubblicare, Cloudflare ricompone dist/worker.js dai file in app/ e worker/
 [build]
@@ -12,11 +12,12 @@ command = "node build.mjs"
 [triggers]
 crons = ["*/3 * * * *"]
 
-# Database D1 dello storico (e del contatore dei calcoli percorso).
-# DA COMPLETARE: copia nome e ID dal pannello Cloudflare (Storage & Databases > D1).
-# Finche' restano i segnaposto la pubblicazione automatica si ferma con un errore
-# e il Worker online non viene toccato.
+# Database D1 dello storico (e del contatore dei calcoli percorso)
 [[d1_databases]]
 binding = "DB"
-database_name = "INSERISCI-QUI-IL-NOME-DEL-DATABASE"
-database_id = "INSERISCI-QUI-L-ID-DEL-DATABASE"
+database_name = "invettura-storico"
+database_id = "fbcc4d61-ddad-44e8-9913-5c596fa23e29"
+
+# log delle richieste visibili nel pannello Cloudflare (come prima)
+[observability]
+enabled = true

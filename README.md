@@ -32,7 +32,7 @@ node build.mjs
 
 Una volta collegato il repository, ogni modifica pubblicata su `main` va online da sola.
 
-1. In `wrangler.toml` sostituisci i due segnaposto del database D1 con nome e ID del database dello storico (pannello Cloudflare → Storage & Databases → D1).
+1. `wrangler.toml` contiene già il database D1 dello storico (`invettura-storico`), il cron e la data di compatibilità del Worker.
 2. Nel pannello Cloudflare apri il Worker **invettura** → Settings → Build → collega questo repository, ramo `main`.
 3. Lascia vuoto il comando di build: la ricomposizione la fa `wrangler.toml` (`node build.mjs`); il comando di pubblicazione è `npx wrangler deploy`.
 
