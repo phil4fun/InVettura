@@ -1330,6 +1330,9 @@ function renderSug(q, remote, failed) {
     const loc = words.length ? S.stops.filter(s => s.code === q || words.every(w => s.n.includes(w))) : [];
     if (S.me) loc.sort((a, b) => dist(S.me[0], S.me[1], a.lat, a.lon) - dist(S.me[0], S.me[1], b.lat, b.lon));
     for (const s of loc.slice(0, 3)) items.push({ ic: '🚏', name: s.name, sub: `Fermata ${s.code || s.id}`, pl: { name: s.name, sub: `Fermata ${s.code || s.id}`, lat: s.lat, lon: s.lon } });
+    // prima i risultati nel raggio di 120 km da Roma (o da te), poi gli altri, nell'ordine dato dal servizio
+    const ref = S.me || [41.9, 12.5];
+    if (remote) remote = remote.map((m, k) => [m, k, dist(ref[0], ref[1], m.lat, m.lon) > 120000 ? 1 : 0]).sort((a, b) => a[2] - b[2] || a[1] - b[1]).map(x => x[0]);
     if (remote) for (const m of remote) {
       if (items.some(it => it.pl && norm(it.pl.name) === norm(m.name) && dist(it.pl.lat, it.pl.lon, m.lat, m.lon) < 80)) continue;
       const sub = matchSub(m);

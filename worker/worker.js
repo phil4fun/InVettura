@@ -194,6 +194,7 @@ async function geocode(url, ctx) {
   p.set('numResults', '8');
   const near = url.searchParams.get('near');
   p.set('place', coordOk(near) ? near.split(',').map(x => (+x).toFixed(2)).join(',') : '41.90,12.50'); // preferisce i risultati vicini (Roma)
+  p.set('placeBias', '4');
   return viaTransitous('/api/v1/geocode', p, ctx, GEOCODE_CACHE_SECONDS);
 }
 
