@@ -1,0 +1,22 @@
+# Configurazione per la pubblicazione automatica su Cloudflare (Workers Builds).
+# Il nome deve restare "invettura": e' il Worker gia' online su invettura.fili979.workers.dev
+name = "invettura"
+main = "dist/worker.js"
+compatibility_date = "2025-06-01"
+
+# prima di pubblicare, Cloudflare ricompone dist/worker.js dai file in app/ e worker/
+[build]
+command = "node build.mjs"
+
+# ogni 3 minuti: fotografia delle vetture in servizio per lo storico di 48 ore (corse perse)
+[triggers]
+crons = ["*/3 * * * *"]
+
+# Database D1 dello storico (e del contatore dei calcoli percorso).
+# DA COMPLETARE: copia nome e ID dal pannello Cloudflare (Storage & Databases > D1).
+# Finche' restano i segnaposto la pubblicazione automatica si ferma con un errore
+# e il Worker online non viene toccato.
+[[d1_databases]]
+binding = "DB"
+database_name = "INSERISCI-QUI-IL-NOME-DEL-DATABASE"
+database_id = "INSERISCI-QUI-L-ID-DEL-DATABASE"
