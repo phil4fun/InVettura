@@ -1232,6 +1232,10 @@ const NON_TRANSIT = ['WALK', 'BIKE', 'RENTAL', 'CAR', 'CAR_PARKING', 'CAR_DROPOF
 const isTransit = l => !NON_TRANSIT.includes(l.mode);
 const isRail = l => /RAIL|SUBURBAN|LONG_DISTANCE/.test(l.mode);
 const METRO_COL = { A: 'E8731A', B: '1F5DA8', B1: '1F5DA8', C: '2E9C4A' };
+// sigle dei dati -> nomi usati da tutti
+const NOME_LINEA = s => /^RV/i.test(s) ? 'Roma-Viterbo' : /^ROMA-?LIDO$/i.test(s) ? 'Roma-Lido' : null;
+// toglie i codici interni in coda, es. Lido Centro # f10874 -> Lido Centro
+const pulisci = t => t ? String(t).replace(/\s*#\s*\S+$/, '').trim() : t;
 const hmIso = s => s ? new Date(s).toLocaleTimeString('it', { hour: '2-digit', minute: '2-digit' }) : '';
 const minDiff = (a, b) => a && b ? Math.round((Date.parse(a) - Date.parse(b)) / 60000) : 0;
 function durTxt(sec) { const m = Math.max(1, Math.round(sec / 60)); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : ''); }
@@ -1249,8 +1253,8 @@ function legLocal(l) {
 function legStyle(l) {
   const loc = legLocal(l), sh = String(l.routeShortName || '');
   const ml = l.mode === 'SUBWAY' ? (sh.toUpperCase().match(/([ABC]1?)$/) || [])[1] : null; // MEA, MEB1… -> Metro A, Metro B1
-  let txt = ml ? 'Metro ' + ml : sh || l.displayName || LEGM[l.mode]?.[1] || l.mode;
-  if (txt.length > 10) txt = txt.slice(0, 9) + '…';
+  let txt = ml ? 'Metro ' + ml : (isRail(l) && NOME_LINEA(sh)) || sh || l.displayName || LEGM[l.mode]?.[1] || l.mode;
+  if (txt.length > 13) txt = txt.slice(0, 12) + '…';
   let bg = l.routeColor ? '#' + l.routeColor : null, fg = l.routeTextColor ? '#' + l.routeTextColor : null;
   if (!bg && ml) bg = '#' + METRO_COL[ml];
   if (!bg && loc) { const r = routeInfo(routesByShort(loc)[0]); bg = r.bg; fg = fg || r.fg; }
@@ -1330,8 +1334,8 @@ function renderSug(q, remote, failed) {
     const loc = words.length ? S.stops.filter(s => s.code === q || words.every(w => s.n.includes(w))) : [];
     if (S.me) loc.sort((a, b) => dist(S.me[0], S.me[1], a.lat, a.lon) - dist(S.me[0], S.me[1], b.lat, b.lon));
     for (const s of loc.slice(0, 3)) items.push({ ic: '🚏', name: s.name, sub: `Fermata ${s.code || s.id}`, pl: { name: s.name, sub: `Fermata ${s.code || s.id}`, lat: s.lat, lon: s.lon } });
-    // prima i risultati nel raggio di 120 km da Roma (o da te), poi gli altri, nell'ordine dato dal servizio
-    const ref = S.me || [41.9, 12.5];
+    // prima i risultati entro 120 km da te (o dall'altro luogo scelto, o da Roma), poi gli altri, nell'ordine dato dal servizio
+    const ref = pRef() || [41.9, 12.5];
     if (remote) remote = remote.map((m, k) => [m, k, dist(ref[0], ref[1], m.lat, m.lon) > 120000 ? 1 : 0]).sort((a, b) => a[2] - b[2] || a[1] - b[1]).map(x => x[0]);
     if (remote) for (const m of remote) {
       if (items.some(it => it.pl && norm(it.pl.name) === norm(m.name) && dist(it.pl.lat, it.pl.lon, m.lat, m.lon) < 80)) continue;
@@ -1348,6 +1352,12 @@ function renderSug(q, remote, failed) {
   box.innerHTML = html ? `<div class="list">${html}</div>` : '';
   $('#popts').hidden = !!items.length || !!(q && q.length >= 3 && !remote);
 }
+// riferimento per la ricerca luoghi: la tua posizione, altrimenti l'altro luogo già scelto (Roma se nessuno dei due)
+function pRef() {
+  if (S.me) return S.me;
+  const o = P[P.field === 'to' ? 'from' : 'to'];
+  return o ? [o.lat, o.lon] : null;
+}
 let pGeoT;
 function onPlaceInput(w) {
   P.field = w; P[w] = null; updClr();
@@ -1358,7 +1368,8 @@ function onPlaceInput(w) {
   const n = ++P.gq;
   pGeoT = setTimeout(async () => {
     try {
-      const r = await fetch(`${BASE}/api/geocode?text=${encodeURIComponent(q)}${S.me ? '&near=' + S.me.join(',') : ''}`);
+      const ref = pRef();
+      const r = await fetch(`${BASE}/api/geocode?text=${encodeURIComponent(q)}${ref ? '&near=' + ref.map(x => x.toFixed(4)).join(',') : ''}`);
       const j = await r.json();
       if (n === P.gq && P.field === w) renderSug(q, Array.isArray(j) ? j : []);
     } catch (e) { if (n === P.gq && P.field === w) renderSug(q, null, true); }
@@ -1423,6 +1434,7 @@ async function cercaPercorso(cursor) {
     const r = await fetch(`${BASE}/api/plan?${q}`, { cache: 'no-store' });
     const j = await r.json().catch(() => ({ error: 'risposta non valida dal ponte' }));
     if (!r.ok || j.error) throw new Error(j.error || 'HTTP ' + r.status);
+    for (const it of j.itineraries || []) for (const l of it.legs || []) { l.headsign = pulisci(l.headsign); l.routeLongName = pulisci(l.routeLongName); }
     P.res = j; P.open = (j.itineraries || []).length === 1 ? 0 : -1;
   } catch (e) { P.err = e.message === 'Failed to fetch' ? 'Connessione assente o servizio non raggiungibile.' : e.message; }
   P.loading = false; renderPlan();
