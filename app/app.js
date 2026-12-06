@@ -1432,7 +1432,6 @@ function itinCard(it, i) {
   const strip = legs.map(l => isTransit(l) ? legBadge(l) : l.duration >= 90 ? `<span>🚶 ${Math.round(l.duration / 60)}′</span>` : '').filter(Boolean).join('<span>›</span>');
   const walk = legs.filter(l => l.mode === 'WALK').reduce((a, l) => a + (l.duration || 0), 0);
   const first = tr[0], live = legs.some(l => isTransit(l) && l.realTime), canc = legs.some(l => l.cancelled);
-  const noAcc = P.acc && tr.some(l => l.wheelchairAccessible === 'NOT_ACCESSIBLE');
   const tra = Math.round((Date.parse(it.startTime) - Date.now()) / 60000);
   const meta = [
     it.transfers ? `${it.transfers} ${it.transfers === 1 ? 'cambio' : 'cambi'}` : (tr.length ? 'senza cambi' : ''),
@@ -1443,7 +1442,7 @@ function itinCard(it, i) {
   return `<div class="itin ${open ? 'open' : ''}" data-itin="${i}">
     <div class="ih"><span class="tt2">${hmIso(it.startTime)} → ${hmIso(it.endTime)}</span><span class="du">${durTxt(it.duration)}</span></div>
     <div class="strip">${strip || '🚶 solo a piedi'}</div>
-    <div class="meta">${meta}${tra >= 0 && tra < 180 ? ` · parti ${tra === 0 ? 'ora' : 'tra ' + tra + ' min'}` : ''}${live ? ' · <span class="rt">● live</span>' : ''}${canc ? ' · <b class="late">corsa soppressa</b>' : ''}${noAcc ? ' · <b class="late">♿ mezzo non accessibile</b>' : ''}</div>
+    <div class="meta">${meta}${tra >= 0 && tra < 180 ? ` · parti ${tra === 0 ? 'ora' : 'tra ' + tra + ' min'}` : ''}${live ? ' · <span class="rt">● live</span>' : ''}${canc ? ' · <b class="late">corsa soppressa</b>' : ''}</div>
     ${open ? itinDetail(it, i) : ''}</div>`;
 }
 function timeCell(rt, sch, realTime) {
@@ -1466,7 +1465,6 @@ function itinDetail(it, i) {
     const fs = loc ? localStop(l.from) : null, ts = loc ? localStop(l.to) : null;
     const trk = p => (p.track || p.scheduledTrack) ? ` · binario ${esc(p.track || p.scheduledTrack)}` : '';
     const nStop = (l.intermediateStops || []).length + 1;
-    const noAcc = l.wheelchairAccessible === 'NOT_ACCESSIBLE';
     const info = [LEGM[l.mode]?.[1] || 'Mezzo', l.wheelchairAccessible === 'ACCESSIBLE' ? '♿ accessibile' : '', isRail(l) && l.tripShortName ? 'n. ' + esc(l.tripShortName) : '', esc(l.agencyName || ''), `${nStop} ${nStop === 1 ? 'fermata' : 'fermate'}`, durTxt(l.duration)].filter(Boolean).join(' · ');
     html += `<div class="lg" data-pleg="${k}" style="--lc:${s.bg}">
       <div class="tc" style="display:flex;flex-direction:column;justify-content:space-between;padding-bottom:9px"><div>${timeCell(l.startTime, l.scheduledStartTime, l.realTime)}</div><div>${timeCell(l.endTime, l.scheduledEndTime, l.realTime)}</div></div>
@@ -1476,7 +1474,6 @@ function itinDetail(it, i) {
         <div style="display:flex;gap:10px;align-items:center;margin:8px 0">${legBadge(l, true)}<div style="min-width:0"><div style="font-weight:600">${l.headsign ? '→ ' + esc(l.headsign) : esc(l.routeLongName || '')}</div><div class="sub">${info}</div></div></div>
         <div data-plive="${i}-${k}">${liveChip(l)}</div>
         ${l.cancelled ? `<div class="alert"><b>Corsa soppressa</b>Scegli un’altra soluzione.</div>` : ''}
-        ${noAcc && P.acc ? `<div class="alert"><b>♿ Mezzo segnalato come non accessibile</b>Verifica prima di partire o scegli un’altra soluzione.</div>` : ''}
         ${(l.alerts || []).slice(0, 3).map(a => `<details class="alert"><summary><b style="display:inline">⚠ ${esc(a.headerText || 'Avviso')}</b></summary>${esc((a.descriptionText || '').slice(0, 400))}</details>`).join('')}
         ${nStop > 1 ? `<details><summary>${nStop - 1} fermate intermedie</summary>${l.intermediateStops.map(p => `<div><span>${esc(p.name)}</span><span>${hmIso(p.arrival || p.departure)}</span></div>`).join('')}</details>` : ''}
         <div class="nm" style="margin-top:6px"${ts ? ` data-stop="${esc(ts.id)}"` : ''}>${esc(placeName(l.to, k === legs.length - 1))}${trk(l.to)}</div>
@@ -1492,7 +1489,7 @@ function renderPlan() {
   if (P.loading) { el.innerHTML = `<div class="empty">Calcolo il percorso…</div>`; return; }
   if (P.err) { el.innerHTML = `<div class="alert" style="margin-top:12px"><b>Percorso non disponibile</b>${esc(P.err)}</div>`; return; }
   if (!P.res) {
-    el.innerHTML = `<p class="note">Cerca un indirizzo, una fermata o una stazione: il percorso combina bus e tram ATAC e Roma TPL, metro, treni regionali Trenitalia, ferrovie e autobus Cotral, con i dati in tempo reale dove disponibili.<br>Puoi anche partire da una fermata (tasti nella scheda Attese) o tenere premuto un punto sulla Mappa.${P.acc ? '<br>♿ Senza scale: i tratti a piedi evitano le scale; l’accessibilità dei mezzi dipende dai dati delle aziende.' : ''}</p>`;
+    el.innerHTML = `<p class="note">Cerca un indirizzo, una fermata o una stazione: il percorso combina bus e tram ATAC e Roma TPL, metro, treni regionali Trenitalia, ferrovie e autobus Cotral, con i dati in tempo reale dove disponibili.<br>Puoi anche partire da una fermata (tasti nella scheda Attese) o tenere premuto un punto sulla Mappa.${P.acc ? '<br>♿ Senza scale: i tratti a piedi evitano le scale; i dati sull’accessibilità dei mezzi spesso mancano: verifica prima di partire.' : ''}</p>`;
     return;
   }
   const its = P.res.itineraries || [];
