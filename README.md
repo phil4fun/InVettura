@@ -38,6 +38,8 @@ Una volta collegato il repository, ogni modifica pubblicata su `main` va online 
 
 Attenzione: con la pubblicazione automatica, cron e database vengono presi da `wrangler.toml`, non più dalle impostazioni del pannello.
 
+Stato: pubblicazione automatica attiva dal 6 dicembre 2026 (Worker `invettura`, ramo `main`).
+
 ## Pubblicazione a mano (alternativa)
 
 Copia tutto `dist/worker.js` nell'editor del Worker su Cloudflare e premi Deploy.
