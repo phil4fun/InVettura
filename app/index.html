@@ -250,7 +250,7 @@ html.embed .loading{position:absolute}
 </header>
 
 <main>
-  <section class="view active" id="v-attese">
+  <section class="view" id="v-attese">
     <div id="attese-home">
       <div class="search">
         <input type="search" id="q" placeholder="Fermata: nome o numero" autocomplete="off">
@@ -278,7 +278,7 @@ html.embed .loading{position:absolute}
     <div id="pout"></div>
   </section>
 
-  <section class="view" id="v-linee">
+  <section class="view active" id="v-linee">
     <div id="linee-home">
       <div class="search"><input type="search" id="lq" placeholder="Linea (es. 90, 32, n8)" autocomplete="off"></div>
       <div id="lres"></div>
@@ -339,9 +339,9 @@ html.embed .loading{position:absolute}
 </main>
 
 <nav>
-  <button data-v="linee"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><path d="M6 7v10"/><path d="M11 5h9M11 12h9M11 19h9"/><circle cx="6" cy="12" r="2"/></svg>Linee</button>
+  <button data-v="linee" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><path d="M6 7v10"/><path d="M11 5h9M11 12h9M11 19h9"/><circle cx="6" cy="12" r="2"/></svg>Linee</button>
   <button data-v="percorso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7"/></svg>Percorso</button>
-  <button data-v="attese" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Attese</button>
+  <button data-v="attese"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Attese</button>
   <button data-v="mappa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg>Mappa</button>
   <button data-v="vettura"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="13" rx="3"/><path d="M4 11h16"/><circle cx="8" cy="20" r="1.5"/><circle cx="16" cy="20" r="1.5"/></svg>Vettura</button>
   <button data-v="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Info</button>

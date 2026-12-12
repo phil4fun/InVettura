@@ -301,7 +301,7 @@ const S = {
   tu: null, tuTs: 0, byStop: new Map(), byTrip: new Map(),
   alerts: [], alTs: 0,
   me: null,
-  view: 'attese', stop: null,
+  view: 'linee', stop: null, // all'apertura: scheda Linee
   fav: JSON.parse(localStorage.getItem('iv.fav') || '[]'),
   gtfsVersion: '', gtfsDate: '',
 };
@@ -1825,9 +1825,10 @@ if (PICK) {
 if (PERSE) initPerse();
 S.staticP = loadStatic();
 S.staticP.then(() => {
+  if (S.view === 'linee' && !S.line) renderLinesHome();
   if (navigator.permissions) navigator.permissions.query({ name: 'geolocation' }).then(p => { if (p.state === 'granted') locate(); }).catch(() => {});
   const h = decodeURIComponent(location.hash);
   if (location.hash.startsWith('#percorso:')) { const q = new URLSearchParams(location.hash.slice(10)); history.replaceState(null, '', location.pathname); openSharedRoute(q); }
-  else if (h.startsWith('#fermata-')) { history.replaceState(null, '', location.pathname); openStop(h.slice(9)); }
+  else if (h.startsWith('#fermata-')) { history.replaceState(null, '', location.pathname); switchView('attese'); openStop(h.slice(9)); }
   else if (h.startsWith('#linea-')) { history.replaceState(null, '', location.pathname); switchView('linee'); openLine(h.slice(7)); }
 }).catch(() => {});
